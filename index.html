@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مكتبة النيل — Nile Bookshop · AI Connect demo</title>
+<meta name="description" content="An Arabic-first bookshop demo built with TensorPass AI Connect: the chat answers on each visitor's own AI account.">
+<style>
+  :root {
+    --bg: #faf7f2;
+    --surface: #ffffff;
+    --text: #1c1917;
+    --muted: #6b6259;
+    --accent: #0f766e;
+    --accent-soft: #e6f2f0;
+    --border: #e7dfd3;
+    --shadow: 0 1px 2px rgba(28,25,23,.05), 0 8px 24px rgba(28,25,23,.06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #16130f;
+      --surface: #201b15;
+      --text: #f3ede3;
+      --muted: #a89c8c;
+      --accent: #2dd4bf;
+      --accent-soft: #12302b;
+      --border: #352d22;
+      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Kufi Arabic",
+      "Geeza Pro", Tahoma, Arial, sans-serif;
+    line-height: 1.7;
+  }
+  .wrap { max-width: 960px; margin-inline: auto; padding-inline: 20px; }
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-block: 20px;
+  }
+  .brand { font-size: 1.35rem; font-weight: 800; letter-spacing: -.01em; }
+  .brand span { color: var(--accent); }
+  .lang-toggle { display: flex; gap: 6px; }
+  .lang-toggle a {
+    color: var(--muted); text-decoration: none; font-size: .95rem;
+    padding: 4px 12px; border: 1px solid var(--border); border-radius: 999px;
+    background: var(--surface);
+  }
+  .lang-toggle a.active { color: var(--accent); border-color: var(--accent); font-weight: 700; }
+  .hero { padding-block: 28px 8px; text-align: center; }
+  .hero h1 { font-size: clamp(1.9rem, 5vw, 2.9rem); margin: 0 0 10px; line-height: 1.3; }
+  .hero p { color: var(--muted); max-width: 640px; margin-inline: auto; margin-block: 0 26px; font-size: 1.05rem; }
+  .search-slot { max-width: 640px; margin-inline: auto; text-align: start; }
+  .badge {
+    display: inline-block; background: var(--accent-soft); color: var(--accent);
+    font-size: .85rem; font-weight: 700; border-radius: 999px; padding: 3px 14px;
+    margin-bottom: 16px;
+  }
+  section { padding-block: 34px 6px; }
+  section h2 { font-size: 1.45rem; margin: 0 0 18px; }
+  .grid {
+    display: grid; gap: 16px;
+    grid-template-columns: repeat(auto-fill, minmax(205px, 1fr));
+  }
+  .book {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 18px; box-shadow: var(--shadow);
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .book .genre {
+    align-self: flex-start; font-size: .78rem; font-weight: 700; color: var(--accent);
+    background: var(--accent-soft); border-radius: 999px; padding: 1px 10px;
+  }
+  .book h3 { margin: 8px 0 0; font-size: 1.12rem; line-height: 1.5; }
+  .book .author { color: var(--muted); font-size: .95rem; }
+  .book .price { margin-top: auto; padding-top: 12px; font-weight: 800; font-size: 1.05rem; }
+  .steps { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .step {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 20px; box-shadow: var(--shadow);
+  }
+  .step .num {
+    width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--accent); color: #fff; font-weight: 800; margin-bottom: 12px;
+  }
+  .step h3 { margin: 0 0 6px; font-size: 1.05rem; }
+  .step p { margin: 0; color: var(--muted); font-size: .97rem; }
+  .note {
+    margin-top: 22px; border: 1px dashed var(--border); border-radius: 16px;
+    padding: 16px 20px; color: var(--muted); font-size: .97rem; background: var(--surface);
+  }
+  .note strong { color: var(--text); }
+  footer {
+    margin-top: 44px; padding-block: 26px 40px; border-top: 1px solid var(--border);
+    color: var(--muted); font-size: .93rem; text-align: center;
+  }
+  footer a { color: var(--accent); text-decoration: none; font-weight: 600; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .88em;
+    background: var(--accent-soft); padding: 1px 6px; border-radius: 6px; direction: ltr;
+    unicode-bidi: embed;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand" id="brand"></div>
+    <nav class="lang-toggle" aria-label="Language">
+      <a href="?lang=ar" id="toggle-ar">العربية</a>
+      <a href="?lang=en" id="toggle-en">English</a>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <div class="badge" id="badge"></div>
+    <h1 id="hero-title"></h1>
+    <p id="hero-sub"></p>
+    <!-- AI Connect search module is inserted here by the script below -->
+    <div class="search-slot" id="search-slot"></div>
+  </div>
+
+  <section>
+    <h2 id="catalogue-title"></h2>
+    <div class="grid" id="catalogue"></div>
+  </section>
+
+  <section>
+    <h2 id="how-title"></h2>
+    <div class="steps" id="steps"></div>
+    <div class="note" id="ios-note"></div>
+  </section>
+
+  <footer id="footer"></footer>
+</div>
+
+<!-- AI Connect chat popup is inserted here by the script below -->
+<div id="chat-slot"></div>
+
+<script>
+  // ---------------------------------------------------------------------------
+  // Optional: paste a TensorPass site key (starts with "tpk_") to also offer
+  // "Sign in with TensorPass" to visitors who do not have AI Wallet yet.
+  // Create one for your domain at https://plan.tensorpass.app/sites
+  // The key is public, like a publishable key, so it is safe in page code.
+  // Without a key, visitors connect with AI Wallet or sign in with OpenRouter.
+  const SITE_KEY = "";
+  // ---------------------------------------------------------------------------
+
+  const BOOKS = [
+    { ar: "أولاد حارتنا",       en: "Children of the Alley",            authorAr: "نجيب محفوظ",      authorEn: "Naguib Mahfouz",   genreAr: "رواية",        genreEn: "Novel",       price: 240 },
+    { ar: "الحرافيش",           en: "The Harafish",                     authorAr: "نجيب محفوظ",      authorEn: "Naguib Mahfouz",   genreAr: "رواية",        genreEn: "Novel",       price: 280 },
+    { ar: "موسم الهجرة إلى الشمال", en: "Season of Migration to the North", authorAr: "الطيب صالح",  authorEn: "Tayeb Salih",      genreAr: "رواية",        genreEn: "Novel",       price: 190 },
+    { ar: "ذاكرة الجسد",        en: "Memory in the Flesh",              authorAr: "أحلام مستغانمي",  authorEn: "Ahlam Mosteghanemi", genreAr: "رواية",      genreEn: "Novel",       price: 210 },
+    { ar: "عمارة يعقوبيان",     en: "The Yacoubian Building",           authorAr: "علاء الأسواني",   authorEn: "Alaa Al Aswany",   genreAr: "رواية",        genreEn: "Novel",       price: 230 },
+    { ar: "رجال في الشمس",      en: "Men in the Sun",                   authorAr: "غسان كنفاني",     authorEn: "Ghassan Kanafani", genreAr: "رواية قصيرة",  genreEn: "Novella",     price: 120 },
+    { ar: "الأيام",             en: "The Days",                         authorAr: "طه حسين",         authorEn: "Taha Hussein",     genreAr: "سيرة ذاتية",   genreEn: "Autobiography", price: 160 },
+    { ar: "شخصية مصر",          en: "The Personality of Egypt",         authorAr: "جمال حمدان",      authorEn: "Gamal Hamdan",     genreAr: "فكر وجغرافيا", genreEn: "Non-fiction", price: 450 },
+  ];
+
+  const STRINGS = {
+    ar: {
+      dir: "rtl",
+      brand: 'مكتبة <span>النيل</span>',
+      badge: "تجربة مبنية بـ AI Connect",
+      heroTitle: "اسأل المكتبة، وستجيبك من حسابك أنت",
+      heroSub: "هذه صفحة تجريبية لمكتبة عربية. المحادثة والبحث هنا يعملان بـ AI Connect من TensorPass: الإجابات تأتي من حسابك الخاص في ChatGPT أو Claude أو Gemini، والموقع لا يدفع شيئًا ولا يحتفظ بأي مفتاح.",
+      catalogueTitle: "كتب مختارة",
+      currency: "ج.م",
+      howTitle: "كيف تعمل؟",
+      steps: [
+        ["ثبّت AI Wallet", "أضف إضافة AI Wallet إلى متصفحك، أو على آيفون ثبّت تطبيق TensorPass الذي يضيف المحفظة إلى Safari."],
+        ["اربط حسابك", "اربط حسابك في ChatGPT أو Claude أو Gemini أو OpenRouter داخل المحفظة، ووافق على اتصال هذا الموقع."],
+        ["اسأل", "اكتب سؤالك في البحث أو المحادثة. النموذج الذي يجيب هو نموذجك أنت، وتُحسب الإجابة على خطتك الخاصة."],
+      ],
+      iosNote: "<strong>على آيفون:</strong> ثبّت تطبيق TensorPass من App Store، فعّل إضافته في Safari، ثم افتح هذه الصفحة في Safari واسأل. جرّب أن تكتب سؤالك قبل الاتصال، ثم اتصل — سؤالك يبقى مسودة جاهزة للإرسال.",
+      footer: 'صفحة تجريبية بناها <a href="https://github.com/iishabrawy">إسماعيل الشبراوي</a> باستخدام <code>@tensorpass/aiconnect-elements</code> — الواجهة بالعربية من اليمين إلى اليسار (<code>locale="ar"</code>).',
+      chatHeading: "اسأل مكتبة النيل",
+      chatIntro: "أهلًا بك! اسألني عن أي كتاب في المكتبة، وسأرشّح لك من قائمتنا. الإجابة تأتي من حسابك الخاص عبر AI Connect.",
+      chatPlaceholder: "اكتب سؤالك هنا…",
+      searchPlaceholder: "ابحث بسؤال: ماذا أقرأ الليلة؟",
+      suggestions: ["رشّح لي رواية عربية قصيرة", "معي ٣٠٠ جنيه، ماذا أشتري؟", "أريد كتابًا عن تاريخ مصر", "من أين أبدأ مع نجيب محفوظ؟"],
+      system: (list) =>
+        "أنت مساعد مكتبة النيل، مكتبة عربية على الإنترنت. أجب دائمًا بالعربية الفصحى البسيطة. " +
+        "رشّح الكتب فقط من القائمة التالية، واذكر اسم الكتاب والمؤلف والسعر بالجنيه المصري في كل ترشيح. " +
+        "إذا سأل الزائر عن كتاب غير موجود في القائمة، قل بأدب إنه غير متوفر حاليًا واقترح أقرب بديل من القائمة. " +
+        "لا تخترع أسعارًا أو كتبًا غير موجودة. القائمة:\n" + list,
+      bookLine: (b) => `- «${b.ar}» — ${b.authorAr} — ${b.genreAr} — ${b.price} جنيهًا`,
+    },
+    en: {
+      dir: "ltr",
+      brand: 'Nile <span>Bookshop</span>',
+      badge: "A demo built with AI Connect",
+      heroTitle: "Ask the bookshop — it answers on your own AI account",
+      heroSub: "A demo page for an Arabic bookshop. The search and chat here run on TensorPass AI Connect: answers come from your own ChatGPT, Claude or Gemini account, and the site pays nothing per answer and holds no provider key.",
+      catalogueTitle: "Selected books",
+      currency: "EGP",
+      howTitle: "How it works",
+      steps: [
+        ["Install AI Wallet", "Add the AI Wallet extension to your browser, or on iPhone install the TensorPass app, which adds the wallet to Safari."],
+        ["Connect your account", "Connect your ChatGPT, Claude, Gemini or OpenRouter account in the wallet and approve this site."],
+        ["Ask", "Type your question in the search bar or the chat. The model that answers is yours, and the answer counts against your own plan."],
+      ],
+      iosNote: "<strong>On iPhone:</strong> install the TensorPass app from the App Store, enable its Safari extension, then open this page in Safari and ask. Try typing your question before connecting, then connect — your question stays as a draft, ready to send.",
+      footer: 'A demo page built by <a href="https://github.com/iishabrawy">Ismael AlShabrawy</a> with <code>@tensorpass/aiconnect-elements</code> — Arabic first, right to left (<code>locale="ar"</code>), with this English view one tap away.',
+      chatHeading: "Ask Nile Bookshop",
+      chatIntro: "Welcome! Ask me about any book in the shop and I will recommend from our list. The answer runs on your own AI account through AI Connect.",
+      chatPlaceholder: "Type your question…",
+      searchPlaceholder: "Search with a question: what should I read tonight?",
+      suggestions: ["Recommend a short Arabic novel", "I have 300 EGP, what should I buy?", "A book about Egyptian history", "Where do I start with Naguib Mahfouz?"],
+      system: (list) =>
+        "You are the assistant of Nile Bookshop, an online Arabic bookshop. Answer in English unless the visitor writes in Arabic, then answer in Arabic. " +
+        "Recommend only from the list below, and give the title, author and price in Egyptian pounds for every recommendation. " +
+        "If the visitor asks for a book that is not on the list, say politely that it is not available right now and suggest the closest match from the list. " +
+        "Never invent prices or books. The list:\n" + list,
+      bookLine: (b) => `- "${b.en}" (${b.ar}) by ${b.authorEn} — ${b.genreEn} — ${b.price} EGP`,
+    },
+  };
+
+  const lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "ar";
+  const t = STRINGS[lang];
+
+  document.documentElement.lang = lang;
+  document.documentElement.dir = t.dir;
+  document.getElementById("toggle-" + lang).classList.add("active");
+  document.getElementById("brand").innerHTML = t.brand;
+  document.getElementById("badge").textContent = t.badge;
+  document.getElementById("hero-title").textContent = t.heroTitle;
+  document.getElementById("hero-sub").textContent = t.heroSub;
+  document.getElementById("catalogue-title").textContent = t.catalogueTitle;
+  document.getElementById("how-title").textContent = t.howTitle;
+  document.getElementById("ios-note").innerHTML = t.iosNote;
+  document.getElementById("footer").innerHTML = t.footer;
+
+  document.getElementById("catalogue").innerHTML = BOOKS.map((b) => `
+    <article class="book">
+      <span class="genre">${lang === "ar" ? b.genreAr : b.genreEn}</span>
+      <h3>${lang === "ar" ? b.ar : b.en}</h3>
+      <div class="author">${lang === "ar" ? b.authorAr : b.authorEn}</div>
+      <div class="price">${b.price} ${t.currency}</div>
+    </article>`).join("");
+
+  document.getElementById("steps").innerHTML = t.steps.map(([title, body], i) => `
+    <div class="step">
+      <div class="num">${i + 1}</div>
+      <h3>${title}</h3>
+      <p>${body}</p>
+    </div>`).join("");
+
+  // --- AI Connect integration -------------------------------------------------
+  // The catalogue travels in the system prompt, so this demo needs no backend
+  // and no MCP server. A production shop would expose its catalogue as MCP
+  // tools instead and pass mcp="/api/mcp" to the same elements.
+  const systemPrompt = t.system(BOOKS.map(t.bookLine).join("\n"));
+
+  const search = document.createElement("aiconnect-search");
+  search.setAttribute("locale", lang);
+  search.setAttribute("system", systemPrompt);
+  search.setAttribute("placeholder", t.searchPlaceholder);
+  search.setAttribute("suggestions", JSON.stringify(t.suggestions));
+  document.getElementById("search-slot").appendChild(search);
+
+  const chat = document.createElement("aiconnect-chat");
+  chat.setAttribute("variant", "popup");
+  chat.setAttribute("locale", lang);
+  chat.setAttribute("system", systemPrompt);
+  chat.setAttribute("heading", t.chatHeading);
+  chat.setAttribute("intro", t.chatIntro);
+  chat.setAttribute("placeholder", t.chatPlaceholder);
+  chat.setAttribute("suggestions", JSON.stringify(t.suggestions));
+  document.getElementById("chat-slot").appendChild(chat);
+
+  // One script tag loads both Web Components from npm via jsDelivr.
+  const script = document.createElement("script");
+  script.src = "https://cdn.jsdelivr.net/npm/@tensorpass/aiconnect-elements@0.1/dist/aiconnect-elements.js";
+  script.defer = true;
+  if (SITE_KEY) script.dataset.siteKey = SITE_KEY;
+  document.body.appendChild(script);
+</script>
+</body>
+</html>
